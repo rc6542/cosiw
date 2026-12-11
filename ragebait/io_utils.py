@@ -121,8 +121,8 @@ def resolve_recorded_path(path: str, data_root: Path) -> Path:
     """Resolve a source path recorded in a manifest.
 
     New manifests store POSIX paths relative to the data root.
-    Manifests saved during the study store absolute Windows paths; these are mapped to the
-    data root by the part after the last "ragebait" folder.
+    Manifests saved during the study store absolute Windows paths into the study's data folder,
+    which was named "ragebait"; these are mapped to the data root by the part after that folder.
     """
     recorded = PureWindowsPath(path)
     if not recorded.is_absolute():

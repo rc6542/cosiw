@@ -1,4 +1,4 @@
-"""Experiment 3: recount the four conditions from individual votes and tabulate (paper tab:eval-prompts).
+"""Experiment 3: recount the four conditions from individual votes and tabulate (paper's prompt-language table).
 
 For each provider, every (text language, instruction language) majority in
 <provider>_paired_results.csv is recomputed from the reused and newly collected votes. A post

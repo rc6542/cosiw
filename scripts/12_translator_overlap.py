@@ -1,4 +1,4 @@
-"""Experiment 1, step 3: which posts flip under which translators (data for paper fig:eval-overlap).
+"""Experiment 1, step 3: which posts flip under which translators (data for the paper's flip-overlap figure).
 
 Uses saved judgments only. Rebuilds every GPT majority from the individual run labels, then
 counts flips under five nested or overlapping evidence criteria and the exact translator

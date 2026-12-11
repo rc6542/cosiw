@@ -12,9 +12,10 @@ Prompt pilot: from the remaining posts (sorted, shuffled with ``random.Random(se
 ``--n-prompt-posts``; post i is paired with translator ``TRANSLATORS[i % 3]``. Its Japanese text
 and that translation are each judged under the Japanese and the English prompt.
 
-Excluded posts (used in earlier pilots and case reviews): ``--excluded-ids`` if given, else the
-frozen manifest.json if present, else data/public/exp2_followup_excluded_ids.csv; plus the posts
-of the case selections (scripts 19 and 20).
+Excluded posts: those already examined before this step, a fixed list (the case reviews, and
+earlier pilots and notes whose code is not part of this repository). ``--excluded-ids`` if given,
+else the frozen manifest.json if present, else data/public/exp2_followup_excluded_ids.csv; plus
+the posts of the case selections (scripts 19 and 20).
 
 Output: analysis/week_final/ variants.csv, pairs.json, prompt.txt, prompt_en.txt, manifest.json
 (all frozen: an existing file must match).
@@ -204,7 +205,7 @@ def main() -> None:
         "--excluded-ids",
         type=Path,
         default=None,
-        help="CSV with a tweet_id column, or JSON with key excluded_ids (posts used in earlier pilots); "
+        help="CSV with a tweet_id column, or JSON with key excluded_ids (posts already examined); "
         "default: the frozen analysis/week_final/manifest.json, else the released list",
     )
     parser.add_argument(

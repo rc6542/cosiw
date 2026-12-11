@@ -1,6 +1,8 @@
 """Write the public data release (data/public/) from the private study data.
 
 Every table is built from saved pipeline outputs (scripts 10-52), with an explicit column list.
+The one exception is qi_test_ids.csv, which also reads test_ids.csv, the 2,000 IDs of Qi et al.'s
+test split that the posts were collected from.
 Nothing that contains or is computed from post text is written: no texts, translations, LLM
 reasons, raw responses, review notes, text hashes or style features. The only text excerpts
 are the swapped phrases of Experiment 2 (SPAN_COLUMNS).
@@ -109,8 +111,9 @@ SCHEMAS: dict[str, tuple[tuple[str, ...], str]] = {
     ),
     "exp2_followup_excluded_ids": (
         ("tweet_id",),
-        "Posts used in earlier pilots and case reviews, excluded from the follow-up selection "
-        "(23_prepare_followups.py). Pilot posts outside the cohort are left out; they cannot be selected.",
+        "Posts already examined before the follow-up selection, excluded from it (23_prepare_followups.py): "
+        "the 24 case-review posts (scripts 19 and 20) and 43 posts from earlier pilots and notes whose code "
+        "is not part of this repository. A fixed input; posts outside the cohort are left out.",
     ),
     "exp2_word_swaps": (
         ("pair", "tweet_id", "a", "b", "left", "right"),
@@ -175,14 +178,12 @@ def tweet_ids(root: Path) -> list[dict]:
 
 
 def qi_test_ids(root: Path) -> list[dict]:
+    """Every test-split ID: recovered if its post was collected, otherwise unavailable."""
+    test_ids = [r["tweet_id"] for r in read_csv(root / "test_ids.csv")]
     recovered = {r["tweet_id"] for r in read_csv(root / "collected_posts_paired_v2.csv") if r["status"] == "extracted"}
-    unavailable = {r["tweet_id"] for r in read_csv(root / "needs_review.csv")}
-    rows = []
-    for row in read_csv(root / "test_ids.csv"):
-        tid = row["tweet_id"]
-        require((tid in recovered) != (tid in unavailable), f"ID neither or both recovered and unavailable: {tid}")
-        rows.append({"tweet_id": tid, "status": "recovered" if tid in recovered else "unavailable"})
-    return rows
+    require(len(set(test_ids)) == len(test_ids), "Duplicate IDs in test_ids.csv")
+    require(recovered <= set(test_ids), "Collected posts outside the test split")
+    return [{"tweet_id": tid, "status": "recovered" if tid in recovered else "unavailable"} for tid in test_ids]
 
 
 def exp1_judgments(root: Path) -> list[dict]:

@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DATA_ROOT = PROJECT_ROOT / "ragebait"  # private study data (not distributed); rehydrated text goes here
+DATA_ROOT = PROJECT_ROOT / "data/private"  # study data with text (gitignored, not distributed)
 
 # ----------------------------------------------------------------------------- cohort
 TRANSLATORS = ("grok", "nmt", "tllm")

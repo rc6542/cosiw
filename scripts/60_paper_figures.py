@@ -1,4 +1,4 @@
-"""Paper figures: flip overlap (fig:eval-overlap) and classifier label changes (fig:eval-classifiers).
+"""Paper figures: flip overlap and classifier label changes (analysis/figures/).
 
 evaluation_overlap.png: per judge, the posts whose majority label differs between Japanese and
     the English translation under exactly 1, 2 or 3 translators (percent of posts with >= 1 flip).
@@ -15,7 +15,7 @@ from zipfile import ZipFile
 
 import pandas as pd
 
-from ragebait import cli, config, figures
+from ragebait import cli, figures
 
 COLAB = "analysis/week_final/colab"
 
@@ -43,16 +43,16 @@ def holdout_labels(colab: Path) -> dict[str, pd.DataFrame]:
 
 def main() -> None:
     parser = cli.base_parser(__doc__.splitlines()[0])
-    parser.add_argument("--output-dir", type=Path, default=config.PROJECT_ROOT / "paper/figures")
     args = parser.parse_args()
     cli.setup_logging()
     figures.setup_style()
-    args.output_dir.mkdir(parents=True, exist_ok=True)
+    out = cli.resolve_output_root(args, {}) / "analysis/figures"
+    out.mkdir(parents=True, exist_ok=True)
     figures.overlap_figure(
         pd.read_csv(args.data_root / "analysis/three_translators/paired_posts.csv"),
-        args.output_dir / "evaluation_overlap.png",
+        out / "evaluation_overlap.png",
     )
-    figures.classifier_figure(holdout_labels(args.data_root / COLAB), args.output_dir / "evaluation_classifiers.png")
+    figures.classifier_figure(holdout_labels(args.data_root / COLAB), out / "evaluation_classifiers.png")
 
 
 if __name__ == "__main__":

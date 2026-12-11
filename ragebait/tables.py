@@ -17,7 +17,7 @@ from ragebait.stats import benjamini_hochberg, bootstrap_ap_gain, flip_statistic
 
 
 def three_translator_tables(rows: list[dict], seed: int, n_resamples: int) -> tuple[list[dict], list[dict]]:
-    """Flip rates per (judge, translator) and the six paired translator tests (tab:eval-translators).
+    """Flip rates per (judge, translator) and the six paired translator tests (paper's translator table).
 
     Args:
         rows: one per post with ``<judge>_<version>`` labels for judge in (gpt, gemini) and version
@@ -65,7 +65,7 @@ def three_translator_tables(rows: list[dict], seed: int, n_resamples: int) -> tu
 
 
 def prompt_language_scopes(posts: list[dict], assignment: dict[str, dict]) -> list[tuple[str, list[dict]]]:
-    """Experiment 3 scopes: all posts, per translator, pilot and extension (tab:eval-prompts)."""
+    """Experiment 3 scopes: all posts, per translator, pilot and extension (paper's prompt-language table)."""
     return [
         ("all", posts),
         *[(s, [p for p in posts if p["system"] == s]) for s in config.TRANSLATORS],

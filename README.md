@@ -48,30 +48,31 @@ data by `scripts/90_export_release.py`, which refuses any column holding or deri
 python scripts/91_reproduce_from_public.py --output-root out
 ```
 
-This recomputes `tab:eval-translators`, `tab:eval-phrases`, `tab:eval-prompts`,
-`tab:eval-prediction` and both evaluation figures, offline and without text. Model fitting
+This recomputes the translator, phrase-swap, prompt-language and flip-prediction tables and
+both evaluation figures, offline and without text. Model fitting
 (flip prediction, encoders, Qi et al.'s classifiers) and the case review need the text; their
 saved scores and labels are used instead.
 
 ### Rehydrating the text
 
 To rerun the full pipeline, fetch the posts yourself and write
-`ragebait/collected_posts_paired_v2.csv` with the columns
+`data/private/collected_posts_paired_v2.csv` with the columns
 `tweet_id,url,original_ja,grok_translation,status,error`. `grok_translation` is the English text
 X's "Translate post" shows. Every row needs both texts and `status` set to `extracted`; leave out
 posts you could not fetch. Posts deleted since collection cannot be recovered, and Grok may
 translate differently today, so a rehydrated cohort will not be identical to the paper's. The
 scripts take the cohort size from the data, so a smaller cohort runs unchanged. If fewer posts
 qualify, the word pairs (23) and the unchanged-label controls (20) continue with those and log
-a warning. Script 23 excludes the posts in `data/public/exp2_followup_excluded_ids.csv`, as in
-the paper. The GPU encoder runs (42, 43) log a warning when their inputs differ from the paper's.
+a warning. Script 23 excludes the 67 posts in `data/public/exp2_followup_excluded_ids.csv`, as in
+the paper: the 24 case-review posts and 43 posts from earlier pilots whose code is not included,
+so the list is a fixed input. The GPU encoder runs (42, 43) log a warning when their inputs differ from the paper's.
 
 The author's choices in Experiment 2 are input files in `data/inputs/`:
 `phrase_swaps.csv` (the 16 hand-chosen phrase swaps of `22_prepare_phrase_swaps.py`) and
 `word_pairs.csv` (the candidate word pairs of `23_prepare_followups.py`). The phrase swaps name
 their posts and English phrases, so with the default file they rerun only where your texts
 still contain the paper's phrases; the others are skipped with a warning and listed in the
-manifest. `91_reproduce_from_public.py` recomputes tab:eval-phrases from the released labels.
+manifest. `91_reproduce_from_public.py` recomputes the phrase-swap table from the released labels.
 To choose your own swaps from your case selection, write a CSV with the same columns and pass
 `--swaps` (or `--word-pairs` for script 23); this repeats the paper's design on new swaps, not
 its numbers. Script 21 needs case-review notes (`--notes`, format in its docstring).
@@ -81,7 +82,7 @@ described in `ragebait/prompts/ragebait_ja.SOURCE.md`; its hash is checked befor
 The English prompt (Experiment 3) is `ragebait/prompts/ragebait_en.txt`.
 
 The full pipeline reads and writes the private data folder. Outputs are written under
-`--data-root` (default `ragebait/`) unless `--output-root` is given. Saved files marked frozen
+`--data-root` (default `data/private/`) unless `--output-root` is given. Saved files marked frozen
 are compared on rerun, and a script stops if they differ. A run with non-default parameters
 (`--seed`, `--epochs`, ...) must use a different `--output-root`. Model settings
 (`--gpt-model`, `--gemini-model`, ...) are exempt: each run records them, and the later steps
@@ -97,13 +98,13 @@ All other steps are offline and deterministic, except the GPU runs (42, 43, 45).
 ```bash
 # Japanese + Grok texts: three GPT runs, one Gemini run (paid)
 for run in annotation_both annotation_both_repeat_2 annotation_both_repeat_3; do
-  python scripts/03_annotate.py gpt prepare --source ragebait/collected_posts_paired_v2.csv --column both --run-dir ragebait/$run
-  python scripts/03_annotate.py gpt submit  --run-dir ragebait/$run
-  python scripts/03_annotate.py gpt collect --run-dir ragebait/$run --wait
+  python scripts/03_annotate.py gpt prepare --source data/private/collected_posts_paired_v2.csv --column both --run-dir data/private/$run
+  python scripts/03_annotate.py gpt submit  --run-dir data/private/$run
+  python scripts/03_annotate.py gpt collect --run-dir data/private/$run --wait
 done
-python scripts/03_annotate.py gemini prepare --source-run ragebait/annotation_both --run-dir ragebait/annotation_vertex_gemini_3_8_flash
-python scripts/03_annotate.py gemini submit  --run-dir ragebait/annotation_vertex_gemini_3_8_flash
-python scripts/03_annotate.py gemini collect --run-dir ragebait/annotation_vertex_gemini_3_8_flash --wait
+python scripts/03_annotate.py gemini prepare --source-run data/private/annotation_both --run-dir data/private/annotation_vertex_gemini_3_8_flash
+python scripts/03_annotate.py gemini submit  --run-dir data/private/annotation_vertex_gemini_3_8_flash
+python scripts/03_annotate.py gemini collect --run-dir data/private/annotation_vertex_gemini_3_8_flash --wait
 
 python scripts/10_aggregate_judgments.py
 
@@ -112,7 +113,7 @@ for system in nmt tllm; do
   python scripts/02_translate.py prepare --system $system
   python scripts/02_translate.py run     --system $system   # rerun to retry rejected requests
   python scripts/02_translate.py collect --system $system
-  dir=ragebait/translation_google_$system
+  dir=data/private/translation_google_$system
   for i in 1 2 3; do
     python scripts/03_annotate.py gpt prepare --source $dir/translated_posts.csv --column google_${system}_translation --run-dir $dir/gpt_run_$i
     python scripts/03_annotate.py gpt submit  --run-dir $dir/gpt_run_$i
@@ -123,7 +124,7 @@ for system in nmt tllm; do
   python scripts/03_annotate.py gemini collect --run-dir $dir/gemini_vertex --wait
 done
 # The TLLM Gemini batch had one server timeout, retried online with the identical request:
-python scripts/03_annotate.py gemini recover --run-dir ragebait/translation_google_tllm/gemini_vertex
+python scripts/03_annotate.py gemini recover --run-dir data/private/translation_google_tllm/gemini_vertex
 # After any collect, `03_annotate.py {gpt,gemini} recover --run-dir RUN` retries each failed request
 # once (at most 5% of the run). Posts still missing a label are left out of later counts, which
 # report how many (excluded_missing_labels). A translation request rejected twice marks its posts
@@ -174,7 +175,7 @@ python scripts/44_build_colab_inputs.py       # -> analysis/week_final/colab/pri
 ```
 
 Run `notebooks/colab_encoders.ipynb` on a Colab GPU with `private_inputs.zip`. Copy the three
-result zips it produces into `ragebait/analysis/week_final/colab/`, then:
+result zips it produces into `data/private/analysis/week_final/colab/`, then:
 
 ```bash
 python scripts/41_compare_classifiers.py
@@ -188,22 +189,22 @@ python scripts/60_paper_figures.py
 
 | Paper | Script | Output |
 |---|---|---|
-| `tab:eval-translators` | 11 | `analysis/three_translators/flip_rates.csv`, `paired_tests.csv` |
-| `fig:eval-overlap` | 12, 60 | `analysis/three_translators/robustness/`, `paper/figures/evaluation_overlap.png` |
-| `tab:eval-phrases` | 25 | `analysis/translation_phrase_experiment/`, `analysis/week_final/phrase_results.csv` |
-| `tab:eval-prompts` | 31 | `analysis/instruction_language_full/breakdown.csv` |
-| `fig:eval-classifiers` | 41, 60 | `analysis/week_final/encoder_comparison.csv`, `paper/figures/evaluation_classifiers.png` |
-| `tab:eval-prediction` | 50, 51, 52 | `analysis/ml_flip_prediction/metrics.csv`, `analysis/week_final/flip_model_comparison.csv`, `paired_ap.json`, `constant_baseline_ap.json` |
+| Translator flip rates (table) | 11 | `analysis/three_translators/flip_rates.csv`, `paired_tests.csv` |
+| Flip overlap (figure) | 12, 60 | `analysis/three_translators/robustness/`, `analysis/figures/evaluation_overlap.png` |
+| Phrase swaps (table) | 25 | `analysis/translation_phrase_experiment/`, `analysis/week_final/phrase_results.csv` |
+| Prompt language (table) | 31 | `analysis/instruction_language_full/breakdown.csv` |
+| Classifier label changes (figure) | 41, 60 | `analysis/week_final/encoder_comparison.csv`, `analysis/figures/evaluation_classifiers.png` |
+| Flip prediction (table) | 50, 51, 52 | `analysis/ml_flip_prediction/metrics.csv`, `analysis/week_final/flip_model_comparison.csv`, `paired_ap.json`, `constant_baseline_ap.json` |
 
-`analysis/` paths are under `ragebait/`. Script 60 writes the figures to `paper/figures/` (change
-with `--output-dir`). From the public data, `91_reproduce_from_public.py` writes all of these
-numbers and both figures.
+All paths are under the output root (`--output-root`, default: the data root, `data/private/`).
+From the public data, `91_reproduce_from_public.py` writes all of these numbers and both figures.
 
 ## Layout
 
 ```
-ragebait/            library code (config, I/O, statistics, tables, figures, LLM clients, prompts);
-                     the private study data also lives here (not distributed)
+ragebait/            library code (config, I/O, statistics, tables, figures, LLM clients, prompts)
+data/private/        the study data with text: rehydrated posts, API runs, analysis outputs
+                     (gitignored, not distributed; default --data-root)
 data/public/         released labels and scores (no text)
 data/inputs/         the author's Experiment 2 choices: phrase swaps and word pairs
 scripts/             one entry point per pipeline step, numbered in run order

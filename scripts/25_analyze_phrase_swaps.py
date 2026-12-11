@@ -1,4 +1,4 @@
-"""Experiment 2, step 6: label changes under phrase swaps (paper tab:eval-phrases) and the prompt pilot.
+"""Experiment 2, step 6: label changes under phrase swaps (paper's phrase-swap table) and the prompt pilot.
 
 phrase16 (analysis/translation_phrase_experiment):
     re-parses every cached response, checks requests against the frozen manifest, and computes

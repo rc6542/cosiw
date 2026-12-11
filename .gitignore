@@ -12,10 +12,7 @@ verification/
 ragebait/prompts/ragebait_ja.txt
 
 # study data: contains tweet text, LLM reasons and raw API responses (see README, "Data")
-ragebait/*/
-!ragebait/llm/
-!ragebait/prompts/
-ragebait/*.csv
+data/private/
 *.zip
 
 # model weights and caches

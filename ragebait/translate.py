@@ -176,12 +176,9 @@ def prepare(system: TranslationSystem, source: Path) -> None:
 
 
 def failed_attempts(destination: Path, name: str) -> list[dict]:
-    """Recorded HTTP errors of one request (the study's single-error files count as one)."""
+    """Recorded HTTP errors of one request."""
     path = destination / "responses" / (name + ".error")
-    if not path.exists():
-        return []
-    record = load_json(path)
-    return record.get("attempts", [record])
+    return load_json(path)["attempts"] if path.exists() else []
 
 
 def run(system: TranslationSystem, limit: int | None = None, retry_uncertain: bool = False) -> None:

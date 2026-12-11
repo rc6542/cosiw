@@ -1,4 +1,4 @@
-"""Experiment 5: paired source-post bootstrap of the AP gain from adding Qi scores (paper tab:eval-prediction).
+"""Experiment 5: paired source-post bootstrap of the AP gain from adding Qi scores (paper's flip-prediction table).
 
 The out-of-fold predictions are fixed. Each resample draws as many source posts as the cohort has, with replacement
 (``np.random.default_rng(seed).integers``); a pair's weight is its post's draw count, so the

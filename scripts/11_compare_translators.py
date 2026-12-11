@@ -3,7 +3,7 @@
 For each Google system (NMT, TLLM) the GPT and Gemini labels of the Google translation are
 joined to the saved Japanese and Grok labels (``translation_google_<system>/comparison/``).
 The two joins are then combined into one table of all three translators with all six
-paired tests (``analysis/three_translators/``; paper tab:eval-translators).
+paired tests (``analysis/three_translators/``; paper's translator table).
 
 A flip is disagreement with the same judge's Japanese label. Paired tests compare per-post
 flip indicators: exact McNemar on discordant posts, a percentile bootstrap over posts for the
@@ -342,7 +342,7 @@ def write_two_system_report(system: GoogleSystem, result: dict, statuses: dict) 
 
 
 def compare_three_translators(data_root: Path, output_root: Path, seed: int, n_resamples: int) -> None:
-    """Combine both two-system joins into one table and run all six paired tests (paper tab:eval-translators)."""
+    """Combine both two-system joins into one table and run all six paired tests (paper's translator table)."""
     destination = output_root / "analysis/three_translators"
     destination.mkdir(parents=True, exist_ok=True)
 

@@ -2,14 +2,14 @@
 
 No post text is needed. Files the private pipeline also writes keep its relative path and format:
 
-  analysis/three_translators/flip_rates.csv, paired_tests.csv        tab:eval-translators
-  analysis/instruction_language_full/breakdown.csv                    tab:eval-prompts
+  analysis/three_translators/flip_rates.csv, paired_tests.csv        translator table
+  analysis/instruction_language_full/breakdown.csv                    prompt-language table
   analysis/week_final/paired_ap.json, constant_baseline_ap.json       AP gains (Exp. 5)
 
 New files under public_reproduction/:
-  phrase_changes.csv          tab:eval-phrases (posts where a swap changed the majority label)
-  prediction_ap.csv           tab:eval-prediction (average precision of out-of-fold scores)
-  evaluation_overlap.png, evaluation_classifiers.png    fig:eval-overlap, fig:eval-classifiers
+  phrase_changes.csv          phrase-swap table (posts where a swap changed the majority label)
+  prediction_ap.csv           flip-prediction table (average precision of out-of-fold scores)
+  evaluation_overlap.png, evaluation_classifiers.png    flip-overlap and classifier figures
 
 Not reproducible without text: fitting the flip-prediction models, the encoders and Qi et al.'s
 classifiers (their saved scores are used), and the case review.
@@ -114,7 +114,7 @@ def ap_gains(public: Path, destination: Path, seed: int, resamples: int) -> None
 
 
 def phrase_changes(public: Path) -> list[dict]:
-    """tab:eval-phrases: posts where swapping a phrase changed the fresh majority label."""
+    """Phrase-swap table: posts where swapping a phrase changed the fresh majority label."""
     # fresh phrase-swap labels and follow-up votes
     variants = {r["variant_id"]: r for r in read_csv(public / "exp2_phrase_variants.csv")}
     runs: dict[tuple[str, str], list[str]] = defaultdict(list)
@@ -152,7 +152,7 @@ def phrase_changes(public: Path) -> list[dict]:
 
 
 def prediction_ap(public: Path) -> list[dict]:
-    """tab:eval-prediction: average precision of each model's out-of-fold scores (4,671 pairs)."""
+    """Flip-prediction table: average precision of each model's out-of-fold scores (4,671 pairs)."""
     pairs = pd.read_csv(public / "exp5_pairs.csv", dtype={"pair_id": str})
     oof = pd.read_csv(public / "exp5_oof_scores.csv", dtype={"pair_id": str})
     qi = pd.read_csv(public / "exp5_qi_oof_scores.csv", dtype={"pair_id": str})
@@ -203,7 +203,9 @@ def main() -> None:
     )
     parser.add_argument("--public-dir", type=Path, default=config.PROJECT_ROOT / "data/public")
     parser.add_argument("--output-root", type=Path, required=True)
-    parser.add_argument("--seed", type=int, default=config.SEED_TRANSLATOR_BOOTSTRAP, help="tab:eval-translators")
+    parser.add_argument(
+        "--seed", type=int, default=config.SEED_TRANSLATOR_BOOTSTRAP, help="translator-table bootstrap seed"
+    )
     parser.add_argument("--bootstrap-resamples", type=int, default=config.BOOTSTRAP_RESAMPLES)
     parser.add_argument("--ap-seed", type=int, default=config.SEED_FOLLOWUP, help="AP-gain bootstrap seed")
     parser.add_argument("--ap-resamples", type=int, default=1000)

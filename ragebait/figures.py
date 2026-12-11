@@ -1,4 +1,4 @@
-"""Paper figures fig:eval-overlap and fig:eval-classifiers, drawn from label tables.
+"""Paper figures (flip overlap, classifier label changes), drawn from label tables.
 
 Used by scripts/60_paper_figures.py (private data) and scripts/91_reproduce_from_public.py.
 """
@@ -16,7 +16,7 @@ from ragebait import config
 LOGGER = logging.getLogger("figures")
 BLUE, ORANGE = "#1f77b4", "#ff7f0e"
 
-# (bar label, label column); order of the bars in fig:eval-classifiers
+# (bar label, label column); order of the bars in the classifier figure
 CLASSIFIER_BARS = [
     ("GPT", "gpt"),
     ("Gemini", "gemini"),
