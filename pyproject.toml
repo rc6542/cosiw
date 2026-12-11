@@ -1,0 +1,20 @@
+[project]
+name = "ragebait"
+version = "1.0.0"
+description = "Japanese-to-English translation and LLM ragebait judgments (COS IW, Fall 2026)"
+requires-python = ">=3.12"
+
+[tool.setuptools]
+packages = ["ragebait", "ragebait.llm", "ragebait.prompts"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B905", "UP017"]  # zip() without strict= and timezone.utc are used on purpose
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

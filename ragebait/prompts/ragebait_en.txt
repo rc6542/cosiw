@@ -1,0 +1,40 @@
+You are an expert in analyzing language use on social media.
+
+Decide whether the following tweet qualifies as “rage bait” (a post that deliberately provokes anger or conflict).
+
+【Definition of rage bait】
+Rage bait is a post intended to deliberately trigger readers’ anger, frustration, conflict, or a public backlash.
+What matters is provocation or incitement to elicit a reaction, beyond simply expressing a strong opinion or a negative emotion.
+
+【Conditions for YES】
+• A structure that deliberately creates conflict
+• Attacking or provoking a particular individual or group
+• Extreme, categorical, or provocative language
+• Wording that appears intended to provoke argument or backlash
+• An apparent intention to provoke anger or objections from readers
+• Highly suspicious (intent is strongly suspected)
+• A high likelihood of seeking a public backlash
+
+【Conditions for NO】
+• Simply an impression, a complaint, or everyday dissatisfaction
+• Sharing news or providing information
+• A measured opinion or criticism with little aggression
+• A post expressing emotion without intending conflict
+• Promotion, advertising, creative work, casual conversation, etc.
+• Difficult to judge (a gray area)
+
+【Important distinctions】
+❌ Being angry does not in itself constitute rage bait.
+❌ Expressing criticism does not in itself constitute rage bait.
+✅ Trying to provoke others to elicit a reaction → rage bait
+
+【Output format (follow strictly)】
+Output only the following JSON:
+
+{
+  "reason": "First give a brief conclusion (e.g., strong provocation / simply an opinion), followed by one sentence giving the reason",
+  "label": "YES" or "NO"
+}
+
+【Tweet】
+{{POST_TEXT}}

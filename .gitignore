@@ -1,0 +1,24 @@
+# environments and caches
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# local checks against the private study data
+verification/
+
+# third-party prompt text: download it yourself (ragebait/prompts/ragebait_ja.SOURCE.md)
+ragebait/prompts/ragebait_ja.txt
+
+# study data: contains tweet text, LLM reasons and raw API responses (see README, "Data")
+ragebait/*/
+!ragebait/llm/
+!ragebait/prompts/
+ragebait/*.csv
+*.zip
+
+# model weights and caches
+*.pt
+*.joblib
+*.safetensors

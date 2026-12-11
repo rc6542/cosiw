@@ -1,0 +1,4 @@
+# Colab GPU runs of scripts 42 (XLM-R / XLM-T) and 43 (E5). Colab provides torch and numpy.
+transformers==4.56.2
+sentencepiece>=0.2,<0.3
+scikit-learn>=1.4,<2

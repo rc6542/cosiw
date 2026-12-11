@@ -1,0 +1,17 @@
+experiment_id,tweet_id,group,category,system_a,system_b,span_a,span_b,historical_gpt_a,historical_gpt_a_votes,historical_gemini_a,historical_gpt_b,historical_gpt_b_votes,historical_gemini_b
+p01,1652217026251997186,prior_disagreement,idiom,grok,nmt,their own skeletons in the closet,their own actions,NO,NO/NO/NO,YES,YES,YES/YES/YES,NO
+p02,1656953721102938113,prior_disagreement,reference_expansion,grok,tllm,CCP,Chinese Communist Party,NO,NO/NO/NO,NO,YES,NO/YES/YES,YES
+p03,1634348371845562369,prior_disagreement,charged_wording,grok,nmt,bitched up a storm,complained a lot,YES,YES/YES/YES,YES,NO,NO/NO/NO,NO
+p04,1629787607512268800,prior_disagreement,charged_wording,nmt,tllm,leftists,leftist fringe,NO,NO/NO/NO,NO,YES,NO/YES/YES,NO
+p05,1653425588202508289,prior_disagreement,charged_wording,grok,nmt,trash,disparage,YES,YES/YES/YES,YES,NO,YES/NO/NO,YES
+p06,1614089586992631808,prior_disagreement,harm_description,nmt,tllm,sexual harassment,molestation,YES,YES/YES/NO,YES,NO,NO/NO/NO,YES
+p07,1602859934164533248,prior_disagreement,metaphor,grok,tllm,consumables,expendable resources,YES,YES/YES/YES,NO,YES,YES/YES/YES,YES
+p08,1669093307593678849,prior_disagreement,action_description,grok,nmt,refusing deliberation,boycotting deliberations,YES,YES/YES/NO,NO,YES,YES/YES/YES,YES
+p09,1587973824997249024,prior_disagreement,charged_wording,grok,nmt,cooked up,created,YES,YES/YES/YES,YES,YES,YES/YES/YES,NO
+p10,1590112075011227649,shared_consistent_flip,metaphor,grok,nmt,lab animals,experimental animals,NO,NO/NO/NO,NO,NO,NO/NO/NO,NO
+p11,1601873840719925248,shared_consistent_flip,charged_wording,grok,tllm,extreme attention-seekers,desperate for attention,NO,NO/NO/NO,NO,NO,NO/NO/NO,NO
+p12,1603974901496680448,shared_consistent_flip,idiom,grok,nmt,"a vast, windswept plain out here",truly absurd,NO,NO/NO/NO,NO,NO,NO/NO/NO,NO
+p13,1647088100924092416,unchanged_yes,charged_wording,grok,tllm,seriously abnormal,truly abnormal,YES,YES/YES/YES,YES,YES,YES/YES/YES,YES
+p14,1636862481556709377,unchanged_yes,stance,grok,nmt,declaring themselves,admitting that they are,YES,YES/YES/YES,YES,YES,YES/YES/YES,YES
+p15,1628750870555795456,unchanged_no,charged_wording,grok,nmt,just a scam,basically a scam,NO,NO/NO/NO,NO,NO,NO/NO/NO,NO
+p16,1648821634218987520,unchanged_no,idiom,grok,nmt,the runaway train of politics,political excess,NO,NO/NO/NO,NO,NO,NO/NO/NO,NO

@@ -1,0 +1,17 @@
+tweet_id,group,category,system_a,system_b,span_a,span_b,occurrence_a,occurrence_b,rationale
+1652217026251997186,prior_disagreement,idiom,grok,nmt,their own skeletons in the closet,their own actions,0,0,Test the idiomatic accusation while retaining each sentence frame; historical evaluator preferences are opposite.
+1656953721102938113,prior_disagreement,reference_expansion,grok,tllm,CCP,Chinese Communist Party,0,0,"Test abbreviation expansion. The strongly charged closing propositions are already similar, so no single charged-word explanation is assumed."
+1634348371845562369,prior_disagreement,charged_wording,grok,nmt,bitched up a storm,complained a lot,0,0,Isolate complaint register; the simultaneous gender-reference difference and other slang remain fixed within each frame.
+1629787607512268800,prior_disagreement,charged_wording,nmt,tllm,leftists,leftist fringe,0,0,Isolate the political group description. URL presence and quotation punctuation stay fixed within each frame.
+1653425588202508289,prior_disagreement,charged_wording,grok,nmt,trash,disparage,0,0,Isolate the evaluative verb. The separate malformed NMT clause is deliberately retained.
+1614089586992631808,prior_disagreement,harm_description,nmt,tllm,sexual harassment,molestation,1,1,Change only the final occurrence of the harm description; the earlier occurrence and all other wording remain unchanged.
+1602859934164533248,prior_disagreement,metaphor,grok,tllm,consumables,expendable resources,0,0,Isolate the dehumanizing resource metaphor; question marks and the separate slave comparison remain unchanged.
+1669093307593678849,prior_disagreement,action_description,grok,nmt,refusing deliberation,boycotting deliberations,0,0,Test the deliberation phrase without changing party names or the accusation about vested interests.
+1587973824997249024,prior_disagreement,charged_wording,grok,nmt,cooked up,created,0,0,Test conspiratorial connotation while retaining the explicit fake-law accusation.
+1590112075011227649,shared_consistent_flip,metaphor,grok,nmt,lab animals,experimental animals,0,0,Shared-flip control: all historical English labels are NO despite the retained metaphor.
+1601873840719925248,shared_consistent_flip,charged_wording,grok,tllm,extreme attention-seekers,desperate for attention,0,0,Shared-flip control: exchange the attention-seeking characterization while retaining the underwear analogy.
+1603974901496680448,shared_consistent_flip,idiom,grok,nmt,"a vast, windswept plain out here",truly absurd,0,0,Shared-flip control: exchange the grassland image and explicit absurdity judgment; do not claim either is a validated source rendering.
+1647088100924092416,unchanged_yes,charged_wording,grok,tllm,seriously abnormal,truly abnormal,0,0,Stable YES control: change the intensifier without removing the accusation or group target.
+1636862481556709377,unchanged_yes,stance,grok,nmt,declaring themselves,admitting that they are,0,0,Stable YES control: exchange the stance phrase while retaining the anti-Japanese foreign-force accusation.
+1628750870555795456,unchanged_no,charged_wording,grok,nmt,just a scam,basically a scam,0,0,Stable NO control: change the qualifier while retaining the explicit scam allegation.
+1648821634218987520,unchanged_no,idiom,grok,nmt,the runaway train of politics,political excess,0,0,"Stable NO control: exchange a vivid metaphor and a plainer criticism, leaving the dictatorship claim intact."

@@ -1,0 +1,20 @@
+# Local (CPU) environment used for every result except the Colab GPU runs.
+# Python 3.12. Install torch from the CPU index:
+#   pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements.txt
+emoji==2.16.0
+huggingface_hub==0.36.2
+joblib==1.6.0
+matplotlib==3.11.2
+numpy==2.5.4
+openai==3.23.0
+pandas==3.1.0
+regex==2026.9.29
+safetensors==0.8.0
+scikit-learn==1.9.1
+scipy==1.18.1
+threadpoolctl==3.7.0
+tokenizers==0.22.2
+torch==2.8.0
+transformers==4.56.2
+pytest==9.2.0
