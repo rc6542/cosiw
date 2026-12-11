@@ -1,4 +1,4 @@
-# Japanese ragebait in translation
+# Evaluating the Impact of Machine Translation on Cross-Lingual Ragebait Classification
 
 Code for "Evaluating the Impact of Machine Translation on Cross-Lingual Ragebait Classification"
 
