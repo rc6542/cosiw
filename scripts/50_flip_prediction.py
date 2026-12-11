@@ -159,7 +159,7 @@ def verify_inputs(folder: Path, data_root: Path) -> dict:
 def prepare(folder: Path, data_root: Path, seed: int) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     if (folder / "manifest.json").exists():
-        verify_inputs(folder, data_root)
+        require(verify_inputs(folder, data_root)["seed"] == seed, "--seed differs from the frozen manifest")
         LOGGER.info("Using the existing frozen dataset and splits.")
         return
 
@@ -320,6 +320,7 @@ def fitted_model(
 
 def train(folder: Path, data_root: Path, seed: int) -> None:
     manifest = verify_inputs(folder, data_root)
+    require(manifest["seed"] == seed, "--seed differs from the frozen manifest (cached models use its seed)")
     data = pd.read_csv(folder / "dataset.csv", dtype=ID_TYPES, keep_default_na=False)
     (folder / "models").mkdir(exist_ok=True)
     predictions, fold_rows, overall, by_translator, audit_rows = [], [], [], [], []

@@ -337,14 +337,16 @@ def independent_check(
     summary = load_json(results / "summary.json")
     reported = {(r["provider"], r["variant_id"]): r for r in read_csv(results / "condition_results.csv")}
 
-    # decode every valid raw response without the shared parser (retried calls count too)
+    # decode every valid raw response without the shared parser (retried calls count too);
+    # requests not yet answered have no file
     repeats = manifest["repeats_per_provider"]
     votes: dict[tuple[str, str], list[str]] = {(p, vid): [] for p in PROVIDERS for vid in variant_ids}
     for provider in PROVIDERS:
         for repeat in range(1, repeats + 1):
             run_dir = folder / "responses" / provider / f"run_{repeat}"
-            require({p.stem for p in run_dir.glob("*.json")} == variant_ids, f"Response files differ: {run_dir}")
-            for vid in sorted(variant_ids):
+            answered = {p.stem for p in run_dir.glob("*.json")}
+            require(answered <= variant_ids, f"Unknown response files: {run_dir}")
+            for vid in sorted(answered):
                 saved = load_json(run_dir / f"{vid}.json")
                 if saved["parsed"].get("annotation_status") != "ok":
                     continue

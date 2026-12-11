@@ -57,22 +57,18 @@ def best_candidate(
 
     Ties are broken by the tuple order, as ``max`` over the candidate tuples.
     """
+    left_word, right_word = (re.compile(r"\b" + re.escape(w) + r"\b") for w in (left, right))
     options = []
     for tid, versions in rows.items():
         if tid in used:
             continue
         for system_a, system_b in itertools.permutations(SYSTEMS, 2):
             text_a, text_b = versions[system_a], versions[system_b]
-            match_a = list(re.finditer(r"\b" + left + r"\b", text_a))
-            match_b = list(re.finditer(r"\b" + right + r"\b", text_b))
+            match_a = list(left_word.finditer(text_a))
+            match_b = list(right_word.finditer(text_b))
 
             # each word must occur once, and the other word not at all
-            if (
-                len(match_a) != 1
-                or len(match_b) != 1
-                or re.search(r"\b" + right + r"\b", text_a)
-                or re.search(r"\b" + left + r"\b", text_b)
-            ):
+            if len(match_a) != 1 or len(match_b) != 1 or right_word.search(text_a) or left_word.search(text_b):
                 continue
 
             # score by similarity of the surrounding words

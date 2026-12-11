@@ -185,7 +185,9 @@ def derive_results(panel: list[dict], text_rows: list[dict]) -> tuple[dict, dict
                     "NO_to_YES": sum(r[direction] == "NO_to_YES" for r in included),
                     "YES_to_NO": sum(r[direction] == "YES_to_NO" for r in included),
                     "fraction_of_gpt_majority_flips": (
-                        len(included) / len(sets["gpt_majority"][system]) if level != "gemini" else None
+                        len(included) / len(sets["gpt_majority"][system])
+                        if level != "gemini" and sets["gpt_majority"][system]
+                        else None
                     ),
                 }
             )
@@ -414,7 +416,7 @@ def make_figures(result: dict, destination: Path) -> None:
         ax.bar_label(bars, padding=3, fontsize=11)
     ax.set_xticks(range(3), [TITLES[s] for s in SYSTEMS])
     ax.set_ylabel("Posts with a Japanese–English label flip")
-    ax.set_ylim(0, max(lookup.values()) * 1.2)
+    ax.set_ylim(0, max(lookup.values()) * 1.2 or 1)
     ax.spines[["top", "right"]].set_visible(False)
     ax.set_axisbelow(True)
     ax.yaxis.grid(True, color="#E5E7EB")
@@ -514,7 +516,9 @@ def write_report(result: dict, destination: Path) -> None:
                         r["both"],
                         r["a_only"],
                         r["b_only"],
-                        f"{100 * r['jaccard_both_over_either']:.1f}%",
+                        f"{100 * r['jaccard_both_over_either']:.1f}%"
+                        if r["jaccard_both_over_either"] is not None
+                        else "n/a",
                     ]
                     for r in result["pairwise_overlap"]
                     if r["criterion"] in MAIN_LEVELS
@@ -614,7 +618,7 @@ def main() -> None:
             "all_three_translator_cohorts_match": True,
             "all_individual_labels_valid": not excluded,
             "all_saved_gpt_majorities_and_agreement_flags_recomputed": True,
-            "original_grok_results_reproduced": True,
+            "original_grok_results_reproduced": not excluded,
             "prior_six_translator_pair_overlaps_reproduced": True,
             "nested_criteria_and_membership_partitions_verified": True,
             "five_known_label_patterns_and_missing_label_rejection_passed": True,

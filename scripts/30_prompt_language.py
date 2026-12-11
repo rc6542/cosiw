@@ -364,7 +364,10 @@ def summarize(folder: Path, destination: Path) -> dict:
                 )
 
         if collected and post_rows:
-            freeze(destination / f"{provider}_paired_results.csv", table_bytes(post_rows))
+            # rewritten on each run: a later recovery of failed labels may add posts
+            target = destination / f"{provider}_paired_results.tmp"
+            target.write_bytes(table_bytes(post_rows))
+            target.replace(destination / f"{provider}_paired_results.csv")
             removed = sum(r["flip_ja_prompt"] and not r["flip_en_prompt"] for r in post_rows)
             introduced = sum(r["flip_en_prompt"] and not r["flip_ja_prompt"] for r in post_rows)
             comparisons[provider] = dict(

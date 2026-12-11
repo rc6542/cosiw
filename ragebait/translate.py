@@ -25,7 +25,7 @@ from urllib.request import Request, urlopen
 
 from ragebait import config
 from ragebait.gcloud import Cloud
-from ragebait.io_utils import load_json, read_csv, save_json, sha256_bytes
+from ragebait.io_utils import load_json, read_csv, resolve_recorded_path, save_json, sha256_bytes
 
 LOGGER = logging.getLogger(__name__)
 SNAPSHOT_FIELDS = ["tweet_id", "url", "original_ja", "grok_translation", "status", "error"]
@@ -41,6 +41,7 @@ class TranslationSystem:
         if system not in config.TRANSLATION_MODELS:
             raise ValueError("Unknown translation system.")
         self.prefix = "google_" + system
+        self.data_root = data_root
         self.destination = data_root / ("translation_" + self.prefix)
         self.location = LOCATIONS[system]
         model_path = f"locations/{self.location}/models/{config.TRANSLATION_MODELS[system]}"
@@ -106,7 +107,16 @@ def source_rows(source: Path) -> list[dict]:
 
 
 def prepare(system: TranslationSystem, source: Path) -> None:
-    """Freeze the cohort snapshot and request files (offline)."""
+    """Freeze the cohort snapshot and request files (offline).
+
+    The source must lie under the data root; its path is recorded relative to it, so the data
+    folder can be moved between steps.
+    """
+    try:
+        recorded_source = source.resolve().relative_to(system.data_root.resolve()).as_posix()
+    except ValueError:
+        raise ValueError(f"Source must be under the data root: {source}") from None
+
     # cohort must be complete before any request is built
     raw = source.read_bytes()
     rows = source_rows(source)
@@ -156,7 +166,7 @@ def prepare(system: TranslationSystem, source: Path) -> None:
             "project": system.project,
             "model": system.model,
             "endpoint": system.endpoint,
-            "source_path": str(source),
+            "source_path": recorded_source,
             "source_sha256": sha256_bytes(raw),
             "source_snapshot_sha256": sha256_bytes((destination / "source_snapshot.csv").read_bytes()),
             "n_posts": len(rows),
@@ -188,7 +198,8 @@ def run(system: TranslationSystem, limit: int | None = None, retry_uncertain: bo
     state = load_json(destination / "state.json")
     if state["model"] != system.model:
         raise ValueError("Wrong configured model.")
-    if source_rows(Path(state["source_path"])) != read_csv(destination / "source_snapshot.csv"):
+    source = resolve_recorded_path(state["source_path"], system.data_root)
+    if source_rows(source) != read_csv(destination / "source_snapshot.csv"):
         raise ValueError("Source texts changed.")
     if sha256_bytes((destination / "source_snapshot.csv").read_bytes()) != state["source_snapshot_sha256"]:
         raise ValueError("Snapshot changed.")
@@ -219,7 +230,7 @@ def run(system: TranslationSystem, limit: int | None = None, retry_uncertain: bo
         pending.append((batch, payload))
 
     # send the pending requests
-    pending = pending[:limit] if limit else pending
+    pending = pending[:limit] if limit is not None else pending
     cloud = Cloud() if pending else None
     for batch, payload in pending:
         name, started = batch["name"], now()

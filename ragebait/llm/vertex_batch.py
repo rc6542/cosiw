@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 import re
 import uuid
 from datetime import datetime, timezone
@@ -112,13 +113,19 @@ def prepare(source_run: Path, run_dir: Path, model: str = config.GEMINI_MODEL) -
     source_state = load_json(source_run / "state.json")
     raw, prompt_ids = build_requests((source_run / "requests.jsonl").read_bytes(), source_state)
 
+    # source run, recorded relative to the new run folder (absolute only across drives)
+    try:
+        recorded_source = Path(os.path.relpath(source_run.resolve(), run_dir.resolve())).as_posix()
+    except ValueError:
+        recorded_source = source_run.resolve().as_posix()
+
     # copy run settings from the gpt run
     state = {key: source_state[key] for key in COPIED_STATE_FIELDS}
     state.update(
         model=model,
         provider="vertex_ai",
         count=len(prompt_ids),
-        source_run=str(source_run.resolve()),
+        source_run=recorded_source,
         source_model=source_state["model"],
         thinking=config.GEMINI_THINKING,
         prompt_role="user",
@@ -326,7 +333,7 @@ def input_requests(run_dir: Path, state: dict) -> dict[str, dict]:
 
 
 def apply_recoveries(run_dir: Path, state: dict, converted: list[dict]) -> list[dict]:
-    """Replace failed batch records with audited online retries from ``recovery/*.json``."""
+    """Replace failed or missing batch records with audited online retries from ``recovery/*.json``."""
     by_key = {r["metadata"]["key"]: r for r in converted}
     if len(by_key) != len(converted):
         raise ValueError("Duplicate original response keys.")
@@ -338,9 +345,9 @@ def apply_recoveries(run_dir: Path, state: dict, converted: list[dict]) -> list[
         key = saved["key"]
         if saved["original_batch_id"] != state["batch_id"] or saved["model"] != state["model"]:
             raise ValueError("Recovery belongs to another experiment.")
-        if key not in by_key or saved["request"] != requests[key]:
+        if saved["request"] != requests.get(key):
             raise ValueError("Recovery request does not match original request.")
-        if parse_gemini(by_key[key])["annotation_status"] == "ok":
+        if key in by_key and parse_gemini(by_key[key])["annotation_status"] == "ok":
             raise ValueError("Recovery would replace a valid original response.")
 
         # a retry without a valid label keeps the original failure
@@ -382,7 +389,7 @@ def merge_run(run_dir: Path, state: dict, status: str, output: Path | None = Non
 
 
 def recover(run_dir: Path, max_failures: int | None = None) -> None:
-    """Retry each failed batch request once, online, with the identical request and model.
+    """Retry each failed or missing batch request once, online, with the identical request and model.
 
     At most ``max_failures`` requests are retried (default: 5% of the run); if more failed,
     resubmit them as a new batch instead. A retry that also fails keeps the original failure.
@@ -394,8 +401,14 @@ def recover(run_dir: Path, max_failures: int | None = None) -> None:
     job = cloud.call(vertex_endpoint(state["location"]) + state["batch_id"])
     if job["state"] not in RECOVERABLE_STATES:
         raise ValueError("Batch must have finished before retrying.")
-    records = [json.loads(line) for line in (run_dir / "output.jsonl").read_text(encoding="utf-8").splitlines()]
+    records = [
+        json.loads(line) for line in (run_dir / "output.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()
+    ]
     current = apply_recoveries(run_dir, state, normalize(records, state))
+
+    # requests with no line in the output (e.g. an expired job) count as failed
+    answered = {r["metadata"]["key"] for r in current}
+    current += [{"metadata": {"key": k}} for k in sorted(set(state["prompt_ids"].values()) - answered)]
 
     # failed requests not yet retried, up to the cap
     recovery = run_dir / "recovery"

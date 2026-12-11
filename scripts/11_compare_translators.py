@@ -386,6 +386,16 @@ def compare_three_translators(data_root: Path, output_root: Path, seed: int, n_r
         atomic=True,
     )
 
+    # judge labels recovered online, as recorded by the two-system comparisons
+    recovered = {
+        f"{s} {name}": status["online_recovered_labels"]
+        for s in ("nmt", "tllm")
+        for name, status in load_json(output_root / f"translation_google_{s}/comparison/summary.json")[
+            "classification_status"
+        ].items()
+        if status.get("online_recovered_labels")
+    }
+
     # json summary and report
     summary = {
         "n_posts": len(rows),
@@ -402,10 +412,14 @@ def compare_three_translators(data_root: Path, output_root: Path, seed: int, n_r
             "Post bootstrap does not account for unavailable Japanese author clustering.",
             "Grok and Japanese judgments were collected earlier; model drift cannot be separated from "
             "translation effects.",
-            "One TLLM Gemini server timeout was recovered online with the identical request and model; "
-            "original output and retry provenance are retained.",
         ],
     }
+    if recovered:
+        summary["limitations"].append(
+            "Failed batch judge requests retried online with the identical request and model "
+            f"({', '.join(f'{k}: {n}' for k, n in recovered.items())}); "
+            "original output and retry provenance are retained."
+        )
     save_json(destination / "summary.json", summary, ensure_ascii=True)
     titles = config.TRANSLATOR_TITLES
     write_markdown(
