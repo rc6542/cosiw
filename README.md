@@ -225,4 +225,4 @@ seeds. Change parameters with script flags, not by editing `config.py`.
   only its counts (`coded_cases.csv`) can be checked.
 
 ## AI Usage
-LLMs were used to refactor the codebase for publishing on GitHub. This means that all of the code may have been rewritten with LLMs.
+LLMs were first used to resolve bugs and speed up the coding process for experiments. Then, LLMs were also used to refactor the entire codebase for publishing on GitHub. This means that all of the code may have been rewritten with LLMs.
